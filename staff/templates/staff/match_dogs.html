@@ -1,0 +1,184 @@
+{% extends "core/base_staff.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h2 class="mb-1">Match Dogs & Capture History</h2>
+    <p class="text-muted mb-0">Log captures and review how many times each dog has been picked up, with their violation history.</p>
+  </div>
+  <a class="btn btn-sm btn-outline-primary" href="{% url 'manage_dogs' %}">Manage dogs</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Add capture entry</h5>
+        <form method="post" enctype="multipart/form-data" class="vstack gap-3">
+          {% csrf_token %}
+          {{ capture_form.non_field_errors }}
+          <div>
+            <label class="form-label" for="{{ capture_form.dog.id_for_label }}">Dog</label>
+            {{ capture_form.dog }}
+            {% if capture_form.dog.errors %}<div class="text-danger small mt-1">{{ capture_form.dog.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="form-label" for="{{ capture_form.photo.id_for_label }}">Capture photo (optional)</label>
+            {{ capture_form.photo }}
+            {% if capture_form.photo.errors %}<div class="text-danger small mt-1">{{ capture_form.photo.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div>
+            <label class="form-label" for="{{ capture_form.notes.id_for_label }}">Notes</label>
+            {{ capture_form.notes }}
+            {% if capture_form.notes.errors %}<div class="text-danger small mt-1">{{ capture_form.notes.errors|join:", " }}</div>{% endif %}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">Save capture</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title mb-3">Dog capture & violation history</h5>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Dog</th>
+                <th>Captures</th>
+                <th>Last captured</th>
+                <th>Penalties</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for dog in dogs %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="rounded border" style="width:48px;height:48px;overflow:hidden;background:#f8f9fa;">
+                        {% if dog.photo %}
+                          <img src="{{ dog.photo.url }}" alt="{{ dog.name }}" class="w-100 h-100 object-fit-cover">
+                        {% else %}
+                          <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted small">No photo</div>
+                        {% endif %}
+                      </div>
+                      <div>
+                        <div class="fw-semibold">{{ dog.name }}</div>
+                        <div class="text-muted small">{{ dog.breed|default:"Mixed breed" }}</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge bg-primary">{{ dog.capture_count|default:0 }}</span>
+                    {% if dog.captures.all %}
+                      <div class="small text-muted mt-1">Recent: 
+                        {% for cap in dog.captures.all|slice:":3" %}
+                          {{ cap.captured_at|date:"M d" }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td>{{ dog.last_captured|date:"M d, Y H:i" |default:"—" }}</td>
+                  <td>
+                    <span class="badge bg-secondary">{{ dog.penalty_count|default:0 }} total</span>
+                    {% if dog.penalties.all %}
+                      <div class="small text-muted mt-1">
+                        {% for pen in dog.penalties.all|slice:":2" %}
+                          {{ pen.violation_type|default:pen.reason }} ({{ pen.amount }}){% if not forloop.last %}; {% endif %}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+                  </td>
+                  <td>
+                    {% if dog.status == "reclaim" %}
+                      <span class="badge bg-warning text-dark">Reclaim</span>
+                    {% elif dog.status == "adopted" %}
+                      <span class="badge bg-secondary">Adopted</span>
+                    {% elif dog.status == "reclaimed" %}
+                      <span class="badge bg-secondary">Reclaimed</span>
+                    {% else %}
+                      <span class="badge bg-success">Available</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5">No dogs found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-4 mt-4">
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="card-title mb-0">Adoption & reclaim history</h5>
+            <p class="text-muted mb-0">Track every completed adoption and reclaim so staff can review past matches.</p>
+          </div>
+        </div>
+        <div class="table-responsive">
+          {% if history_entries %}
+            <table class="table table-sm align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Dog</th>
+                  <th>Type</th>
+                  <th>Requester</th>
+                  <th>Date</th>
+                  <th>Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for entry in history_entries %}
+                  <tr>
+                    <td>
+                      <div class="d-flex align-items-center gap-2">
+                        <div class="rounded border" style="width:48px;height:48px;overflow:hidden;background:#f8f9fa;">
+                          {% if entry.dog.photo %}
+                            <img src="{{ entry.dog.photo.url }}" alt="{{ entry.dog.name }}" class="w-100 h-100 object-fit-cover">
+                          {% else %}
+                            <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted small">No photo</div>
+                          {% endif %}
+                        </div>
+                        <div>
+                          <div class="fw-semibold">{{ entry.dog.name }}</div>
+                          <div class="text-muted small">{{ entry.dog.breed|default:"Mixed breed" }}</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td>
+                      {% if entry.type == "Adopted" %}
+                        <span class="badge bg-success">Adopted</span>
+                      {% else %}
+                        <span class="badge bg-info text-dark">Reclaimed</span>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if entry.user %}
+                        {{ entry.user.get_full_name|default:entry.user.username }}
+                      {% else %}
+                        <span class="text-muted">Unknown</span>
+                      {% endif %}
+                    </td>
+                    <td>{{ entry.date|date:"M d, Y" }}</td>
+                    <td>{{ entry.notes|default:"-" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          {% else %}
+            <p class="text-muted mb-0">No adoption or reclaim history yet.</p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

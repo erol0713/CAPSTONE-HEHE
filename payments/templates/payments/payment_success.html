@@ -1,0 +1,46 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h2 class="mb-3">Payment</h2>
+{% if payment %}
+  <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#receiptModal">View receipt</button>
+  <div class="alert alert-info">Receipt pops up in a read-only modal.</div>
+  <div class="modal fade show" id="receiptModal" tabindex="-1" aria-labelledby="receiptModalLabel" aria-modal="true" role="dialog" style="display:block;" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="receiptModalLabel">Payment receipt</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-1"><strong>Reference:</strong> {{ payment.reference|default:"-" }}</p>
+          <p class="mb-1"><strong>Amount:</strong> ₱{{ payment.amount }}</p>
+          <p class="mb-1"><strong>Method:</strong> {{ payment.get_method_display|default:payment.method }}</p>
+          <p class="mb-1"><strong>Status:</strong> {{ payment.get_status_display|default:payment.status }}</p>
+          <p class="mb-1"><strong>Gateway:</strong> {{ payment.gateway|default:"mock" }}</p>
+          <p class="mb-1"><strong>Transaction ID:</strong> {{ payment.gateway_txn_id|default:"-" }}</p>
+          <p class="mb-1"><strong>Dog:</strong> {{ payment.dog|default:"-" }}</p>
+          <p class="mb-0"><strong>Date:</strong> {{ payment.created_at }}</p>
+          {% if payment.gateway == "mock" %}
+            <div class="alert alert-info mt-2 mb-0">Mock payment: no real charge was made. Switch to live provider to show real gateway details.</div>
+          {% endif %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    // Auto-show the modal on load; prevent keyboard/backdrop closing to keep it view-only.
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.bootstrap && document.getElementById('receiptModal')) {
+        var modalEl = document.getElementById('receiptModal');
+        var modal = bootstrap.Modal.getOrCreateInstance(modalEl, {backdrop: 'static', keyboard: false});
+        modal.show();
+      }
+    });
+  </script>
+{% else %}
+  <div class="alert alert-warning">Payment recorded. (No receipt details found for this session.)</div>
+{% endif %}
+{% endblock %}

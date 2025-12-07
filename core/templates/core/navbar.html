@@ -1,0 +1,91 @@
+{% url 'home' as home_url %}
+{% url 'adoptable_list' as adoptable_list_url %}
+{% url 'adoption_apply' as adoption_apply_url %}
+{% url 'user_dashboard' as user_dashboard_url %}
+{% url 'staff_dashboard' as staff_dashboard_url %}
+{% url 'profile' as profile_url %}
+{% url 'logout' as logout_url %}
+{% url 'login' as login_url %}
+{% url 'register' as register_url %}
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container-fluid align-items-center">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{{ home_url|default:'#' }}" aria-label="Dog Recovery">
+      <i class="bi bi-paw-fill"></i>
+      <span class="d-none d-sm-inline">Dog Recovery</span>
+      <span class="visually-hidden d-sm-none">Dog Recovery</span>
+    </a>
+
+    <ul class="navbar-nav nav-tray flex-row gap-3 mb-0 align-items-center">
+      {% if user_dashboard_url %}
+        <li class="nav-item">
+          <a class="nav-link d-flex flex-column align-items-center gap-1" href="{% if is_staff_member and staff_dashboard_url %}{{ staff_dashboard_url }}{% else %}{{ user_dashboard_url }}{% endif %}">
+            <i class="bi bi-speedometer2 nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Dashboard</span>
+          </a>
+        </li>
+      {% endif %}
+  <!--   {% if home_url %}
+        <li class="nav-item">
+          <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ home_url }}">
+            <i class="bi bi-house-door-fill nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Home</span>
+          </a>
+        </li>
+      {% endif %} -->
+      {% if adoptable_list_url %}
+        <li class="nav-item">
+          <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ adoptable_list_url }}">
+            <i class="bi bi-paw nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Dogs</span>
+          </a>
+        </li>
+      {% endif %}
+      {% if adoption_apply_url %}
+        <li class="nav-item">
+          <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ adoption_apply_url }}">
+            <i class="bi bi-heart nav-icon" aria-hidden="true"></i>
+            <span class="nav-label">Adopt</span>
+          </a>
+        </li>
+      {% endif %}
+    </ul>
+
+    <ul class="navbar-nav mb-0 d-flex align-items-center gap-2 flex-row">
+      {% if request.user.is_authenticated %}
+        <li class="nav-item dropdown nav-user-dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {% with first=request.user.first_name|default:''|slice:":1" last=request.user.last_name|default:''|slice:":1" %}
+              {% with initials=first|add:last %}
+                <span class="avatar rounded-circle bg-secondary text-white d-inline-flex justify-content-center align-items-center" style="width:32px; height:32px;">
+                  {{ initials|upper|default:"UD" }}
+                </span>
+              {% endwith %}
+            {% endwith %}
+            <span class="nav-user-label d-none d-lg-inline">{{ request.user.get_full_name|default:request.user.username|default:"User" }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if profile_url %}
+              <li><a class="dropdown-item" href="{{ profile_url }}">Profile</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            {% if logout_url %}
+              <li><a class="dropdown-item text-danger" href="{{ logout_url }}">Logout</a></li>
+            {% endif %}
+          </ul>
+        </li>
+      {% else %}
+        {% if login_url %}
+          <li class="nav-item">
+            <a class="nav-link text-white" href="{{ login_url }}">Login</a>
+          </li>
+        {% endif %}
+        {% if register_url %}
+          <li class="nav-item">
+            <a class="nav-link text-white" href="{{ register_url }}">Register</a>
+          </li>
+        {% endif %}
+      {% endif %}
+    </ul>
+  </div>
+</nav>

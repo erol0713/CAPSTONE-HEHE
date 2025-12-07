@@ -1,0 +1,37 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+{% block content %}
+{% url 'home' as home_url %}
+<div class="auth-overlay">
+  <div class="form1 auth-modal">
+    <a class="auth-close" href="{{ home_url|default_if_none:''}}" aria-label="Close login">&times;</a>
+    <form method="post" novalidate>
+      <span>Login</span>
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="non-field-error">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
+      <div class="inputBox">
+        {{ form.username }}
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {% if form.username.errors %}<div class="field-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="inputBox">
+        {{ form.password }}
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {% if form.password.errors %}<div class="field-error">{{ form.password.errors|join:", " }}</div>{% endif %}
+      </div>
+      <button type="submit">Login</button>
+    </form>
+    <p>
+      Don't have an account?
+      <a href="{% url 'register' %}" rel="noopener noreferrer">
+        Sign up
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,185 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      {% if dog.photo %}
+        <div class="ratio ratio-4x3 overflow-hidden rounded-top">
+          <img src="{{ dog.photo.url }}" class="w-100 h-100" alt="{{ dog.name }}" style="object-fit: cover;">
+        </div>
+      {% endif %}
+      <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+          <div>
+            <h3 class="mb-1">{{ dog.name }}</h3>
+            <p class="text-muted mb-1">{{ dog.breed|default:"Mixed breed" }}</p>
+            <p class="text-muted mb-0">Age: {{ dog.age_display }}</p>
+          </div>
+          <span class="badge rounded-pill px-3 py-1 {% if dog.status == 'reclaim' %}bg-warning text-dark{% elif dog.status == 'available' %}bg-success{% else %}bg-secondary{% endif %}">
+            {% if dog.status == "reclaim" %}Reclaim in progress{% elif dog.status == "available" %}Available{% else %}{{ dog.get_status_display|default:"Available" }}{% endif %}
+          </span>
+        </div>
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          {% if outstanding_total %}
+            <span class="badge bg-danger text-white">Outstanding fees</span>
+          {% else %}
+            <span class="badge bg-success text-white">No outstanding fees</span>
+          {% endif %}
+          {% if adoption_request %}
+            <span class="badge {% if adoption_request.status == 'pending' %}bg-warning text-dark{% elif adoption_request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+              Adoption {{ adoption_request.status|capfirst }}
+            </span>
+          {% endif %}
+          {% if reclaim_request %}
+            <span class="badge {% if reclaim_request.status == 'pending' %}bg-warning text-dark{% elif reclaim_request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+              Reclaim {{ reclaim_request.status|capfirst }}
+            </span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="d-grid gap-3">
+      {% if can_adopt %}
+        <section class="border rounded-3 p-3 shadow-sm bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Adoption request</h5>
+            {% if adoption_request %}
+              <span class="badge {% if adoption_request.status == 'pending' %}bg-warning text-dark{% elif adoption_request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ adoption_request.get_status_display }}
+              </span>
+            {% else %}
+              <span class="badge bg-secondary text-white">Not requested</span>
+            {% endif %}
+          </div>
+          {% if adoption_request %}
+            {% if adoption_request.message %}
+              <p class="small text-muted mb-2">Your reason: {{ adoption_request.message }}</p>
+            {% endif %}
+            {% if adoption_request.status == "pending" %}
+              <div class="alert alert-info mb-2">Waiting for admin approval.</div>
+            {% elif adoption_request.status == "approved" %}
+              <div class="alert alert-success mb-2">Approved. You can now pay any penalties and claim this dog.</div>
+            {% elif adoption_request.status == "declined" %}
+              <div class="alert alert-danger mb-3">Declined. You may resubmit with a new reason.</div>
+            {% endif %}
+          {% endif %}
+          {% if not adoption_request or adoption_request.status == "declined" %}
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="adopt_request">
+              <div class="mb-2">
+                <label class="form-label" for="{{ adoption_form.message.id_for_label }}">Reason to adopt</label>
+                {{ adoption_form.message }}
+                {% if adoption_form.message.errors %}<div class="text-danger small">{{ adoption_form.message.errors|join:", " }}</div>{% endif %}
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Submit adoption request</button>
+            </form>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      {% if is_reclaim %}
+        <section class="border rounded-3 p-3 shadow-sm bg-white">
+          <div class="d-flex align-items-center justify-content-between mb-3">
+            <h5 class="mb-0">Reclaim request</h5>
+            {% if reclaim_request %}
+              <span class="badge {% if reclaim_request.status == 'pending' %}bg-warning text-dark{% elif reclaim_request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                {{ reclaim_request.get_status_display }}
+              </span>
+            {% else %}
+              <span class="badge bg-secondary text-white">Not requested</span>
+            {% endif %}
+          </div>
+          {% if reclaim_request %}
+            {% if reclaim_request.message %}
+              <p class="small text-muted mb-2">Your note: {{ reclaim_request.message }}</p>
+            {% endif %}
+            {% if reclaim_request.status == "pending" %}
+              <div class="alert alert-info mb-2">Waiting for admin approval.</div>
+            {% elif reclaim_request.status == "approved" %}
+              <div class="alert alert-success mb-2">Approved. You can now pay penalties to reclaim.</div>
+            {% elif reclaim_request.status == "declined" %}
+              <div class="alert alert-danger mb-3">Declined. You may resubmit with a note.</div>
+            {% endif %}
+          {% endif %}
+          {% if not reclaim_request or reclaim_request.status == "declined" %}
+            <form method="post" class="mt-2">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="reclaim_request">
+              <div class="mb-2">
+                <label class="form-label" for="{{ reclaim_form.message.id_for_label }}">Note to admin (optional)</label>
+                {{ reclaim_form.message }}
+                {% if reclaim_form.message.errors %}<div class="text-danger small">{{ reclaim_form.message.errors|join:", " }}</div>{% endif %}
+              </div>
+              <button class="btn btn-primary w-100" type="submit">Send reclaim request</button>
+            </form>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      <section class="border rounded-3 p-3 shadow-sm bg-white">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <h5 class="mb-0">Offenses & fees</h5>
+          {% if unpaid_penalties %}
+            <span class="badge bg-danger text-white">Unpaid</span>
+          {% else %}
+            <span class="badge bg-success text-white">Cleared</span>
+          {% endif %}
+        </div>
+        {% if unpaid_penalties %}
+          <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle mb-0">
+              <thead class="text-muted small">
+                <tr><th>Violation</th><th>Amount</th><th>Reason</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                {% for penalty in unpaid_penalties %}
+                  <tr>
+                    <td>{{ penalty.violation_type|default:penalty.reason }}</td>
+                    <td>{{ penalty.amount }}</td>
+                    <td class="small text-muted">{{ penalty.reason }}</td>
+                    <td><span class="badge bg-warning text-dark">Unpaid</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <p class="mb-1 fw-semibold">Total due: {{ outstanding_total }}</p>
+          <form method="post" class="mt-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="pay_penalties">
+            <button class="btn btn-success w-100" type="submit"
+              {% if dog.status == "reclaim" and not reclaim_request %}disabled{% elif dog.status == "reclaim" and reclaim_request.status != "approved" %}disabled{% elif dog.status == "available" and not adoption_request %}disabled{% elif dog.status == "available" and adoption_request.status != "approved" %}disabled{% endif %}>
+              Pay via PayMongo (GCash/Card)
+            </button>
+            {% if dog.status == "reclaim" %}
+              {% if not reclaim_request or reclaim_request.status != "approved" %}
+                <div class="text-muted small mt-2">Wait for admin to approve your reclaim request before paying.</div>
+              {% endif %}
+            {% elif dog.status == "available" %}
+              {% if not adoption_request or adoption_request.status != "approved" %}
+                <div class="text-muted small mt-2">Wait for admin to approve your adoption request before paying.</div>
+              {% endif %}
+            {% endif %}
+          </form>
+        {% else %}
+          <div class="alert alert-success mb-0">No outstanding offenses or fees for this dog.</div>
+        {% endif %}
+      </section>
+
+      <section class="border rounded-3 p-3 shadow-sm bg-white">
+        <h5 class="mb-3">Send adoption request</h5>
+        {% if dog.status == "reclaim" %}
+          <div class="alert alert-warning">This dog is currently under reclaim; adoption requests are disabled.</div>
+        {% elif outstanding_total %}
+          <div class="alert alert-warning">Pay the outstanding fees above via GCash before submitting an adoption request.</div>
+        {% endif %}
+        <div class="alert alert-info mb-0">Submit your adoption request above first; payment/claim happens after approval.</div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

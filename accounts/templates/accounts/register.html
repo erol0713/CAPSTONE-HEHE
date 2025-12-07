@@ -1,0 +1,50 @@
+{% extends "core/base.html" %}
+{% load static %}
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'accounts/css/accounts.css' %}">
+{% endblock %}
+{% block content %}
+{% url 'home' as home_url %}
+<div class="auth-overlay">
+  <div class="form1 auth-modal">
+    <a class="auth-close" href="{{ next_url|default:home_url|default:'/' }}" aria-label="Close registration">&times;</a>
+    <form method="post" novalidate>
+      <span>SignUp Form</span>
+      {% csrf_token %}
+      {% if next_url %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+      {% endif %}
+      {% if form.non_field_errors %}
+        <div class="non-field-error">{{ form.non_field_errors|join:", " }}</div>
+      {% endif %}
+      <div class="inputBox">
+        {{ form.username }}
+        <label for="{{ form.username.id_for_label }}">Username</label>
+        {% if form.username.errors %}<div class="field-error">{{ form.username.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="inputBox">
+        {{ form.email }}
+        <label for="{{ form.email.id_for_label }}">Email</label>
+        {% if form.email.errors %}<div class="field-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="inputBox">
+        {{ form.password }}
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {% if form.password.errors %}<div class="field-error">{{ form.password.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="inputBox">
+        {{ form.confirm_password }}
+        <label for="{{ form.confirm_password.id_for_label }}">Confirm Password</label>
+        {% if form.confirm_password.errors %}<div class="field-error">{{ form.confirm_password.errors|join:", " }}</div>{% endif %}
+      </div>
+      <button type="submit">SignUp</button>
+    </form>
+    <p>
+      Already have an account?
+      <a href="{% url 'login' %}" rel="noopener noreferrer">
+        LogIn
+      </a>
+    </p>
+  </div>
+</div>
+{% endblock %}

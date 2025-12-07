@@ -1,0 +1,120 @@
+{% extends "core/base_staff.html" %}
+{% block content %}
+<h2>Captured Reports</h2>
+
+{% if success %}
+  <div class="alert alert-success">Request logged (placeholder only).</div>
+{% endif %}
+<div class="alert alert-info mb-4">Capture reports are disabled because the capture app was removed. You can still record a user capture request below (not persisted).</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title mb-3">Request a user to capture their dog</h5>
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <div class="col-md-4">
+        <label class="form-label" for="{{ request_form.user_email.id_for_label }}">User email</label>
+        {{ request_form.user_email }}
+        {% if request_form.user_email.errors %}<div class="text-danger small">{{ request_form.user_email.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="col-md-4">
+        <label class="form-label" for="{{ request_form.dog_name.id_for_label }}">Dog name</label>
+        {{ request_form.dog_name }}
+        {% if request_form.dog_name.errors %}<div class="text-danger small">{{ request_form.dog_name.errors|join:", " }}</div>{% endif %}
+      </div>
+      <div class="col-12">
+        <label class="form-label" for="{{ request_form.notes.id_for_label }}">Notes</label>
+        {{ request_form.notes }}
+        {% if request_form.notes.errors %}<div class="text-danger small">{{ request_form.notes.errors|join:", " }}</div>{% endif %}
+        <div class="text-muted small mt-1">Entries are not stored; enable the capture app to persist requests.</div>
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-primary">Send request (placeholder)</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle">
+      <thead>
+        <tr>
+          <th>Dog</th>
+          <th>Reporter</th>
+          <th>Location</th>
+          <th>Captured on</th>
+          <th>Scheduled date</th>
+          <th>Capture date</th>
+          <th>Submitted</th>
+          <th>Details</th>
+          <th>Requested date</th>
+          <th>Contact</th>
+          <th>Photo</th>
+          <th>Update schedule</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for report in reports %}
+        <tr>
+          <td>{{ report.dog_name }}</td>
+          <td>{{ report.user.username }}</td>
+          <td>{{ report.location|default:"-" }}</td>
+          <td>{{ report.capture_date }}</td>
+          <td>
+            {% if report.scheduled_capture_date %}
+              <span class="badge bg-success">{{ report.scheduled_capture_date }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Not scheduled</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if report.capture_date %}
+              <span class="badge bg-info text-dark">{{ report.capture_date }}</span>
+            {% else %}
+              <span class="badge bg-secondary">Not set</span>
+            {% endif %}
+          </td>
+          <td>{{ report.created_at }}</td>
+          <td>
+            <div class="small text-muted mb-1">{{ report.description|default:"No description" }}</div>
+          </td>
+          <td>{{ report.requested_capture_date|default:"-" }}</td>
+          <td>{{ report.contact_info|default:"-" }}</td>
+          <td>
+            {% if report.photo %}
+              <img src="{{ report.photo.url }}" alt="{{ report.dog_name }}" style="max-height:80px;">
+            {% else %}
+              —
+            {% endif %}
+          </td>
+          <td>
+            <form method="post" class="d-flex align-items-center gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="report_id" value="{{ report.id }}">
+              <div class="d-flex flex-column">
+                <label class="small mb-1">Scheduled</label>
+                {{ report.schedule_form.scheduled_capture_date }}
+                {% if report.schedule_form.scheduled_capture_date.errors %}
+                  <div class="text-danger small mb-0">{{ report.schedule_form.scheduled_capture_date.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+              <div class="d-flex flex-column">
+                <label class="small mb-1">Capture</label>
+                {{ report.schedule_form.capture_date }}
+                {% if report.schedule_form.capture_date.errors %}
+                  <div class="text-danger small mb-0">{{ report.schedule_form.capture_date.errors|join:", " }}</div>
+                {% endif %}
+              </div>
+              <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="12">No captured reports yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

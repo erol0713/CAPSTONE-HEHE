@@ -1,0 +1,173 @@
+{% extends "core/base_staff.html" %}
+{% url 'staff_dashboard' as staff_dashboard_url %}
+{% url 'manage_dogs' as manage_dogs_url %}
+{% block content %}
+<section class="vh-100">
+  <div class="container py-4 py-md-5 h-100">
+    <div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-3">
+      <div>
+        <h2 class="mb-1">Staff Profile</h2>
+        <p class="text-muted mb-0">Update your admin contact details and avatar.</p>
+      </div>
+      <div class="d-flex gap-2">
+        {% if manage_dogs_url %}<a class="btn btn-outline-secondary" href="{{ manage_dogs_url }}">Manage dogs</a>{% endif %}
+        {% if staff_dashboard_url %}<a class="btn btn-outline-secondary" href="{{ staff_dashboard_url }}">Dashboard</a>{% endif %}
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="row g-4 d-flex justify-content-center align-items-start h-100">
+      <div class="col-md-10 col-lg-4">
+        <div class="card shadow-sm border-0 rounded-4 h-100">
+          <div class="card-body text-center p-4">
+            <div class="mt-2 mb-4">
+              {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="Profile photo" class="rounded-circle img-fluid border" style="width: 100px; height: 100px; object-fit: cover;">
+              {% else %}
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center mx-auto border" style="width: 100px; height: 100px; font-size: 32px;">
+                  {{ request.user.username|first|upper }}
+                </div>
+              {% endif %}
+            </div>
+            <h4 class="mb-1">{{ profile.full_name|default:request.user.get_full_name|default:request.user.username }}</h4>
+            <p class="text-muted mb-2">@{{ request.user.username }}</p>
+            <p class="text-muted mb-4">{{ request.user.email|default:"No email on file" }}</p>
+            <div class="mb-4 pb-2 d-flex justify-content-center gap-2">
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-circle"><i class="bi bi-facebook"></i></button>
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-circle"><i class="bi bi-twitter"></i></button>
+              <button type="button" class="btn btn-outline-primary btn-sm rounded-circle"><i class="bi bi-skype"></i></button>
+            </div>
+            <a href="#profile-form" class="btn btn-primary btn-rounded btn-lg px-4">Edit profile</a>
+            <div class="d-flex justify-content-between text-center mt-5 mb-2">
+              <div class="flex-fill">
+                <p class="mb-2 h5">{{ profile.phone_number|default:"—" }}</p>
+                <p class="text-muted mb-0">Phone</p>
+              </div>
+              <div class="flex-fill px-3 border-start border-end">
+                <p class="mb-2 h5">{{ profile.role|title }}</p>
+                <p class="text-muted mb-0">Role</p>
+              </div>  
+              <div class="flex-fill">
+                <p class="mb-2 h5">{{ profile.city|default:"—" }}</p>
+                <p class="text-muted mb-0">City</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-12 col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap mb-3">
+              <h5 class="mb-0">Edit staff details</h5>
+              <span class="badge bg-warning text-dark">Role: {{ profile.role|title }}</span>
+            </div>
+            <form id="profile-form" method="post" enctype="multipart/form-data" class="row g-3">
+              {% csrf_token %}
+              <div class="col-12">
+                {{ form.avatar.label_tag }}
+                {{ form.avatar }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Full name</label>
+                {{ form.full_name }}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label">Mobile number</label>
+                {{ form.phone_number }}
+              </div>
+              <div class="col-12">
+                <label class="form-label">Address</label>
+                {{ form.address_line }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">City/Municipality</label>
+                {{ form.city }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Province</label>
+                {{ form.province }}
+              </div>
+              <div class="col-md-4">
+                <label class="form-label">Zip/Postal code</label>
+                {{ form.postal_code }}
+              </div>
+              <div class="col-12 d-flex justify-content-between align-items-center">
+                <p class="mb-0"><strong>Role:</strong> {{ profile.role|title }}</p>
+                <button type="submit" class="btn btn-primary">Save changes</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-4">
+      <div class="col-12">
+        <div class="card shadow-sm border-0 rounded-4">
+          <div class="card-body p-4">
+            <div class="d-flex align-items-center justify-content-between flex-wrap mb-3">
+              <h5 class="mb-0">Payment history & receipts</h5>
+              <span class="text-muted small">Showing {{ payments|length }} paid payments (pending hidden)</span>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm align-middle">
+                <thead><tr><th>Date</th><th>Dog</th><th>Amount</th><th>Method</th><th>Status</th><th>Reference</th><th></th></tr></thead>
+                <tbody>
+                  {% for payment in payments %}
+                    <tr>
+                      <td>{{ payment.created_at }}</td>
+                      <td>{{ payment.dog|default:"-" }}</td>
+                      <td>{{ payment.amount }}</td>
+                      <td>{{ payment.get_method_display|default:payment.method }}</td>
+                      <td>{{ payment.get_status_display|default:payment.status }}</td>
+                      <td class="small text-muted">{{ payment.reference|default:"-" }}</td>
+                      <td>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#receipt-{{ forloop.counter }}">Receipt</button>
+                      </td>
+                    </tr>
+                    <div class="modal fade" id="receipt-{{ forloop.counter }}" tabindex="-1" aria-labelledby="receiptLabel-{{ forloop.counter }}" aria-hidden="true">
+                      <div class="modal-dialog">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title" id="receiptLabel-{{ forloop.counter }}">Payment receipt</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p class="mb-1"><strong>Reference:</strong> {{ payment.reference|default:"-" }}</p>
+                            <p class="mb-1"><strong>Amount:</strong> ₱{{ payment.amount }}</p>
+                            <p class="mb-1"><strong>Method:</strong> {{ payment.get_method_display|default:payment.method }}</p>
+                            <p class="mb-1"><strong>Status:</strong> {{ payment.get_status_display|default:payment.status }}</p>
+                            <p class="mb-1"><strong>Gateway:</strong> {{ payment.gateway|default:"mock" }}</p>
+                            <p class="mb-1"><strong>Transaction ID:</strong> {{ payment.gateway_txn_id|default:"-" }}</p>
+                            <p class="mb-1"><strong>Dog:</strong> {{ payment.dog|default:"-" }}</p>
+                            <p class="mb-0"><strong>Date:</strong> {{ payment.created_at }}</p>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {% empty %}
+                    <tr><td colspan="7">No paid payments yet.</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

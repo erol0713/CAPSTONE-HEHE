@@ -1,0 +1,100 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="payment-overlay">
+  <div class="payment-modal card shadow-lg border-0">
+    <div class="card-header d-flex align-items-center justify-content-between">
+      <div>
+        <h4 class="mb-0">Mock GCash payment</h4>
+        <small class="text-muted">Submit to mark as paid (no real charge).</small>
+      </div>
+      <span class="badge bg-secondary">{{ payment.reference|default:"mock-ref" }}</span>
+    </div>
+    <div class="card-body">
+      <div class="accordion" id="accordionExample">
+        <div class="card">
+          <div class="card-header p-0" id="headingGCash">
+            <h2 class="mb-0">
+              <button class="btn btn-light btn-block text-left p-3 rounded-0 w-100" data-bs-toggle="collapse" data-bs-target="#collapseGCash" aria-expanded="true" aria-controls="collapseGCash">
+                <div class="d-flex align-items-center justify-content-between">
+                  <span>GCash</span>
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/5/59/GCash_2020.png" width="40" alt="GCash">
+                </div>
+              </button>
+            </h2>
+          </div>
+
+          <div id="collapseGCash" class="collapse show" aria-labelledby="headingGCash" data-bs-parent="#accordionExample">
+            <div class="card-body payment-card-body">
+
+              <span class="fw-normal card-text">GCash Mobile Number</span>
+              <div class="input position-relative">
+                <i class="bi bi-phone-fill"></i>
+                <input type="text" class="form-control" placeholder="09XXXXXXXXX">
+              </div>
+
+              <div class="mt-3">
+                <span class="fw-normal card-text">Full Name</span>
+                <div class="input position-relative">
+                  <i class="bi bi-person-fill"></i>
+                  <input type="text" class="form-control" placeholder="Registered GCash Name">
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <span class="fw-normal card-text">Email (optional)</span>
+                <div class="input position-relative">
+                  <i class="bi bi-envelope-fill"></i>
+                  <input type="text" class="form-control" placeholder="GCash email (optional)">
+                </div>
+              </div>
+
+              <span class="text-muted certificate-text mt-3 d-block">
+                <i class="bi bi-shield-lock-fill"></i> Your GCash payment is secured. (Mock only)
+              </span>
+
+              <form method="post" class="mt-3">
+                {% csrf_token %}
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <span class="fw-semibold">Amount due</span>
+                  <span class="fs-5 fw-bold">PHP {{ payment.amount }}</span>
+                </div>
+                <div class="d-flex gap-2">
+                  <a href="{{ cancel_url }}" class="btn btn-outline-secondary w-50">Cancel</a>
+                  <button type="submit" class="btn btn-primary w-50">Complete mock payment</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="text-muted small mt-3 mb-0">Dog: {{ payment.dog|default:"-" }} | Method: {{ payment.get_method_display|default:payment.method }}</p>
+    </div>
+  </div>
+</div>
+
+<style>
+.payment-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(7, 10, 29, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 1100;
+}
+.payment-modal {
+  width: min(640px, 100%);
+}
+.input i {
+  position: absolute;
+  top: 16px;
+  left: 11px;
+  color: #989898;
+}
+.input input {
+  padding-left: 34px;
+}
+</style>
+{% endblock %}

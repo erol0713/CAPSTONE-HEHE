@@ -1,0 +1,22 @@
+{% extends "core/base.html" %}
+{% block content %}
+<h2 class="mb-3">Penalties</h2>
+<div class="table-responsive">
+  <table class="table table-sm align-middle">
+    <thead><tr><th>Violation</th><th>Reason</th><th>Amount (₱)</th><th>Status</th><th>Date</th></tr></thead>
+    <tbody>
+      {% for penalty in penalties %}
+        <tr>
+          <td>{{ penalty.violation_type|default:"Custom" }}</td>
+          <td>{{ penalty.reason|default:"-" }}</td>
+          <td>₱{{ penalty.amount }}</td>
+          <td>{% if penalty.paid %}<span class="badge bg-success">Paid</span>{% else %}<span class="badge bg-warning text-dark">Unpaid</span>{% endif %}</td>
+          <td>{{ penalty.created_at }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">No penalties.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

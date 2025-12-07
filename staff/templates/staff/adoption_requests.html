@@ -1,0 +1,114 @@
+{% extends "core/base_staff.html" %}
+{% block content %}
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h2 class="mb-1">Adoption Requests</h2>
+    <p class="text-muted mb-0">Review and update incoming adoption and reclaim applications.</p>
+  </div>
+</div>
+
+{% if disabled %}
+  <div class="alert alert-info">Adoption requests management is disabled because the adoptions app is not installed.</div>
+{% else %}
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <h5 class="mb-0">Awaiting adoption decisions</h5>
+            <span class="text-muted small">Total: {{ requests|length }}</span>
+          </div>
+          {% if requests %}
+            {% for request in requests %}
+              <div class="border rounded-3 p-3 mb-3 bg-white shadow-sm">
+                <div class="d-flex flex-column flex-md-row align-items-start gap-3">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h5 class="mb-0">{{ request.dog.name }}</h5>
+                      <span class="badge rounded-pill text-uppercase px-3 py-1 {% if request.status == 'pending' %}bg-warning text-dark{% elif request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ request.status|capfirst }}
+                      </span>
+                    </div>
+                    <p class="small text-muted mb-1">Requested by {{ request.user.username }}</p>
+                    <p class="text-muted mb-1 small" style="max-width: 80ch;">{{ request.message|default:"(no message)" }}</p>
+                    <p class="mb-0 small text-muted">Submitted on {{ request.created_at }}</p>
+                  </div>
+                  <div class="d-flex align-items-end gap-2 flex-column flex-sm-row">
+                    <form method="post" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="request_id" value="{{ request.id }}">
+                      <button name="action" value="approve" class="btn btn-sm btn-success rounded-pill px-4" {% if request.status == "approved" %}disabled{% endif %}>Approve</button>
+                    </form>
+                    <form method="post" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="request_id" value="{{ request.id }}">
+                      <button name="action" value="decline" class="btn btn-sm btn-outline-danger rounded-pill px-4" {% if request.status == "declined" %}disabled{% endif %}>Decline</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center text-muted py-4">No adoption requests yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-body">
+          <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+            <h5 class="mb-0">Reclaim requests</h5>
+            <span class="text-muted small">Total: {{ reclaim_requests|length }}</span>
+          </div>
+          {% if reclaim_requests %}
+            {% for request in reclaim_requests %}
+              <div class="border rounded-3 p-3 mb-3 bg-white shadow-sm">
+                <div class="d-flex flex-column flex-md-row align-items-start gap-3">
+                  <div class="flex-grow-1">
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                      <h5 class="mb-0">{{ request.dog.name }}</h5>
+                      <span class="badge rounded-pill text-uppercase px-3 py-1 {% if request.status == 'pending' %}bg-warning text-dark{% elif request.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ request.status|capfirst }}
+                      </span>
+                    </div>
+                    <p class="small text-muted mb-1">Requested by {{ request.user.username }}</p>
+                    <p class="text-muted mb-1 small" style="max-width: 80ch;">{{ request.message|default:"(no note)" }}</p>
+                    <p class="mb-0 small text-muted">Submitted on {{ request.created_at }}</p>
+                  </div>
+                  <div class="d-flex align-items-end gap-2 flex-column flex-sm-row">
+                    <form method="post" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="request_type" value="reclaim">
+                      <input type="hidden" name="request_id" value="{{ request.id }}">
+                      <button name="action" value="approve" class="btn btn-sm btn-success rounded-pill px-4" {% if request.status == "approved" %}disabled{% endif %}>Approve</button>
+                    </form>
+                    <form method="post" class="m-0">
+                      {% csrf_token %}
+                      <input type="hidden" name="request_type" value="reclaim">
+                      <input type="hidden" name="request_id" value="{{ request.id }}">
+                      <button name="action" value="decline" class="btn btn-sm btn-outline-danger rounded-pill px-4" {% if request.status == "declined" %}disabled{% endif %}>Decline</button>
+                    </form>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="text-center text-muted py-4">No reclaim requests yet.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+{% endblock %}

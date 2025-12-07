@@ -1,0 +1,52 @@
+{% extends "core/base_staff.html" %}
+{% url 'manage_dogs' as manage_dogs_url %}
+{% url 'adoption_requests_admin' as adoption_requests_url %}
+{% block content %}
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h2 class="mb-1">Staff Shortcuts</h2>
+    <p class="text-muted mb-0">Jump straight to dog management and adoption requests.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-center mb-3">
+          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
+            <span class="fw-bold">DG</span>
+          </div>
+          <div>
+            <h5 class="mb-0">Manage Dogs</h5>
+            <small class="text-muted">Add, edit, and curate dog records.</small>
+          </div>
+        </div>
+        <p class="flex-grow-1 text-muted">Open the dog management hub to add new dogs, edit details, and keep the roster accurate.</p>
+        <div class="d-flex justify-content-end">
+          {% if manage_dogs_url %}<a class="btn btn-primary" href="{{ manage_dogs_url }}">Go to Manage Dogs</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100 shadow-sm">
+      <div class="card-body d-flex flex-column">
+        <div class="d-flex align-items-center mb-3">
+          <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center me-3" style="width:48px;height:48px;">
+            <span class="fw-bold">AR</span>
+          </div>
+          <div>
+            <h5 class="mb-0">Adoption Requests</h5>
+            <small class="text-muted">Review and process applications.</small>
+          </div>
+        </div>
+        <p class="flex-grow-1 text-muted">Head to the adoption requests queue to approve or decline incoming applications.</p>
+        <div class="d-flex justify-content-end">
+          {% if adoption_requests_url %}<a class="btn btn-outline-primary" href="{{ adoption_requests_url }}">View Requests</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

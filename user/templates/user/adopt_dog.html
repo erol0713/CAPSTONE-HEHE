@@ -1,0 +1,78 @@
+{% extends "core/base.html" %}
+{% block content %}
+<div class="d-flex align-items-start justify-content-between flex-wrap gap-3 mb-4">
+  <div>
+    <h2 class="mb-1">Adopt a Dog</h2>
+    <p class="text-muted mb-0">Choose an available dog, view details, and send your adoption request.</p>
+  </div>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'success' }} alert-dismissible fade show" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% if dog_cards %}
+  <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4 ">
+    {% for item in dog_cards %}
+      {% with dog=item.dog adoption_req=item.adoption_request reclaim_req=item.reclaim_request %}
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0 position-relative">
+            <div class="position-relative">
+              <div class="ratio ratio-4x3 overflow-hidden rounded-top">
+                {% if dog.photo %}
+                  <img src="{{ dog.photo.url }}" alt="{{ dog.name }}" class="w-100 h-100" style="object-fit: cover;">
+                {% else %}
+                  <div class="bg-secondary d-flex align-items-center justify-content-center text-light h-100">
+                    {{ dog.name }}
+                  </div>
+                {% endif %}
+              </div>
+              <div class="position-absolute top-0 start-0 m-2">
+                {% if dog.status == "reclaim" %}
+                  <span class="badge bg-warning text-dark">Reclaim</span>
+                {% else %}
+                  <span class="badge bg-success">Adopt</span>
+                {% endif %}
+              </div>
+              {% if dog.unpaid_total %}
+                <div class="position-absolute top-0 end-0 m-2">
+                  <span class="badge bg-danger">Fees: {{ dog.unpaid_total }}</span>
+                </div>
+              {% endif %}
+            </div>
+            <div class="card-body d-flex flex-column">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h5 class="mb-0">{{ dog.name }}</h5>
+                <span class="text-muted small">{{ dog.age_display }}</span>
+              </div>
+              <p class="text-muted small mb-2">{{ dog.breed|default:"Mixed breed" }}</p>
+              <div class="mt-auto">
+                <div class="d-flex flex-wrap gap-2">
+                  {% if adoption_req %}
+                    <span class="badge {% if adoption_req.status == 'pending' %}bg-warning text-dark{% elif adoption_req.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                      Adoption {{ adoption_req.status|capfirst }}
+                    </span>
+                  {% endif %}
+                  {% if reclaim_req %}
+                    <span class="badge {% if reclaim_req.status == 'pending' %}bg-warning text-dark{% elif reclaim_req.status == 'approved' %}bg-success{% else %}bg-danger{% endif %}">
+                      Reclaim {{ reclaim_req.status|capfirst }}
+                    </span>
+                  {% endif %}
+                </div>
+                <a href="{% url 'adoption_detail' dog.id %}" class="stretched-link text-decoration-none"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      {% endwith %}
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted mb-0">No dogs are currently marked as available or reclaiming. Please check back later.</p>
+{% endif %}
+{% endblock %}

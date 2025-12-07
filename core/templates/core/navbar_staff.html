@@ -1,0 +1,86 @@
+{% url 'staff_dashboard' as staff_dashboard_url %}
+{% url 'adoption_requests_admin' as adoption_requests_url %}
+{% url 'payments_admin' as payments_admin_url %}
+{% url 'manage_dogs' as manage_dogs_url %}
+{% url 'match_dogs' as match_dogs_url %}
+{% url 'user_dashboard' as user_dashboard_url %}
+{% url 'staff_profile' as staff_profile_url %}
+{% url 'logout' as logout_url %}
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+  <div class="container-fluid">
+    <div class="d-flex w-100 align-items-center justify-content-between gap-4 flex-wrap">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ staff_dashboard_url|default:'#' }}">
+        <i class="bi bi-shield-lock-fill"></i>
+        <span>Staff Panel</span>
+      </a>
+
+      <ul class="navbar-nav nav-tray flex-row gap-3 mb-0 align-items-center justify-content-center flex-grow-1">
+        {% if staff_dashboard_url %}
+          <li class="nav-item">
+            <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ staff_dashboard_url }}">
+              <i class="bi bi-speedometer2 nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">Dashboard</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if adoption_requests_url %}
+          <li class="nav-item">
+            <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ adoption_requests_url }}">
+              <i class="bi bi-person-lines-fill nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">Adoption Requests</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if payments_admin_url %}
+          <li class="nav-item">
+            <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ payments_admin_url }}">
+              <i class="bi bi-clipboard-x nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">Penalties</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if manage_dogs_url %}
+          <li class="nav-item">
+            <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ manage_dogs_url }}">
+              <i class="bi bi-gear-fill nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">Manage Dogs</span>
+            </a>
+          </li>
+        {% endif %}
+        {% if match_dogs_url %}
+          <li class="nav-item">
+            <a class="nav-link d-flex flex-column align-items-center gap-1" href="{{ match_dogs_url }}">
+              <i class="bi bi-camera-fill nav-icon" aria-hidden="true"></i>
+              <span class="nav-label">Match dogs</span>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+
+      <ul class="navbar-nav mb-0 d-flex align-items-center gap-2 ms-auto">
+        <li class="nav-item dropdown nav-user-dropdown">
+          <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            {% with first=request.user.first_name|default:''|slice:":1" last=request.user.last_name|default:''|slice:":1" %}
+              {% with initials=first|add:last %}
+                <span class="avatar rounded-circle bg-secondary text-white d-inline-flex justify-content-center align-items-center" style="width:32px; height:32px;">
+                  {{ initials|upper|default:"SF" }}
+                </span>
+              {% endwith %}
+            {% endwith %}
+            <span class="nav-user-label d-none d-lg-inline">{{ request.user.get_full_name|default:request.user.username|default:"Staff" }}</span>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end">
+            {% if staff_profile_url %}
+              <li><a class="dropdown-item" href="{{ staff_profile_url }}">Profile</a></li>
+            {% endif %}
+            <li><hr class="dropdown-divider"></li>
+            {% if logout_url %}
+              <li><a class="dropdown-item text-danger" href="{{ logout_url }}">Logout</a></li>
+            {% endif %}
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>

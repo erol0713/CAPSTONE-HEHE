@@ -1,0 +1,14 @@
+{% extends "core/base.html" %}
+{% url 'adoptable_list' as adoptable_list_url %}
+{% block content %}
+<div class="row align-items-center">
+  <div class="col-md-6">
+    <h1>Welcome to the Dog Recovery Platform</h1>
+    <p class="lead">Keep track of recovery efforts and manage adoptions.</p>
+    {% if adoptable_list_url %}<a class="btn btn-primary" href="{{ adoptable_list_url }}">View Adoptable Dogs</a>{% endif %}
+  </div>
+  <div class="col-md-6 text-center">
+    <div class="p-5 bg-light border rounded">Dog recovery operations at a glance.</div>
+  </div>
+</div>
+{% endblock %}

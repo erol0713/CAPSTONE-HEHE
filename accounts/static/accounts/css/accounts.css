@@ -1,0 +1,168 @@
+/* Auth page layout */
+.auth-shell {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(90, 40, 204, 0.08), transparent 30%),
+    radial-gradient(circle at 80% 30%, rgba(46, 30, 138, 0.12), transparent 45%),
+    rgba(7, 10, 29, 0.55);
+  backdrop-filter: blur(6px);
+  z-index: 1100;
+}
+
+.auth-modal {
+  position: relative;
+  width: min(420px, 100%);
+  animation: auth-pop 0.18s ease-out;
+}
+
+.auth-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  font-weight: 700;
+  color: #4b4f5f;
+  text-decoration: none;
+  padding: 4px;
+  line-height: 1;
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.auth-close:hover {
+  color: #111;
+  transform: scale(1.1);
+}
+
+@keyframes auth-pop {
+  from {
+    transform: translateY(12px) scale(0.98);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+/* Card-inspired auth form */
+.form1 {
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  width: 100%;
+  max-width: 380px;
+  height: max-content;
+  color: #111;
+  font-size: 14px;
+  padding: 34px 24px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  background-image: linear-gradient(#f5f5f5, #f5f5f5),
+    linear-gradient(120deg, transparent 25%, #2e1e8a, #5a28cc);
+  background-origin: padding-box, border-box;
+  background-clip: padding-box, border-box;
+  box-shadow: 0 10px 30px rgba(21, 26, 52, 0.1);
+}
+.form1 form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.form1 span {
+  font-size: 22px;
+  font-weight: 700;
+}
+.form1 input {
+  width: 100%;
+  color: #111;
+  padding: 10px;
+  outline: none;
+  border-radius: 6px;
+  border: 1px solid #5a28cc;
+  background-color: transparent;
+}
+.form1 button {
+  color: #fff;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 6px;
+  background-color: #5a28cc;
+  width: 100%;
+  transition: transform 0.15s ease, background 0.2s ease;
+}
+.form1 .inputBox {
+  position: relative;
+  width: 100%;
+}
+.form1 .inputBox label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  cursor: text;
+  padding: 11px 6px;
+  transition: 0.35s all ease-in-out;
+  color: #4b4f5f;
+}
+.form1 p {
+  text-align: center;
+  font-size: 12px;
+  margin-top: 12px;
+  color: rgb(102, 109, 119);
+}
+.form1 p a {
+  color: #5a28cc;
+  font-size: 12px;
+  font-weight: 600;
+  padding-left: 3px;
+  text-decoration: none;
+}
+.form1 input:focus {
+  border-color: #2e1e8a;
+  box-shadow: 0 0 0 0.15rem rgba(90, 40, 204, 0.15);
+}
+.form1 .inputBox input:not(:placeholder-shown) ~ label,
+.form1 .inputBox input:focus ~ label {
+  top: -18px;
+  left: 0;
+  font-size: 12px;
+  padding: 10px 2px 0;
+  background-color: #f5f5f5;
+  color: #2e1e8a;
+}
+.form1 button:hover {
+  background: rgb(104, 81, 238);
+}
+.form1 button:active {
+  transform: translateY(1px);
+}
+.form1 p a:hover {
+  text-decoration: underline #5a28cc;
+}
+.form1 .field-error,
+.form1 .non-field-error {
+  color: #c53030;
+  font-size: 12px;
+  margin-top: 6px;
+  width: 100%;
+}
+.form1 .non-field-error {
+  text-align: center;
+  font-weight: 600;
+}
